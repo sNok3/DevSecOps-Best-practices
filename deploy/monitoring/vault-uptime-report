@@ -1,0 +1,14 @@
+#!/bin/sh
+# Per-hour summary of the uptime checks (UTC). Usage: vault-uptime-report [LOGFILE]
+F=${1:-/var/log/vault/uptime/checks.log}
+jq -rs '
+  ["hour_utc", "checks", "app_up%", "db_up%", "down_checks", "avg_s", "max_s"],
+  (group_by(.ts[0:13])[] | length as $n | [
+     (.[0].ts[0:13] | sub("T"; " ")) + ":00",
+     $n,
+     ((map(select(.app == "ok")) | length) * 100 / $n | floor),
+     ((map(select(.db == "ok")) | length) * 100 / $n | floor),
+     (map(select(.http != 200)) | length),
+     ((map(.total_s) | add) / $n * 1000 | round / 1000),
+     (map(.total_s) | max * 1000 | round / 1000)])
+  | @tsv' "$F" | column -t -s "$(printf '\t')"

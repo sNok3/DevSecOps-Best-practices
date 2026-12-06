@@ -1,0 +1,14 @@
+[Unit]
+Description=Uptime check of the vault: app + database via the public /up
+[Service]
+Type=oneshot
+User=vault-monitor
+Group=adm
+UMask=0027
+SyslogIdentifier=uptime
+ExecStart=/usr/local/bin/vault-uptime-check https://hackingweek.stanlabs.me/up
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/log/vault/uptime
+ProtectHome=yes
+PrivateTmp=yes
