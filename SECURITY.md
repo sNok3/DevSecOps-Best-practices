@@ -3,7 +3,10 @@
 ## Reporting a vulnerability
 
 Please do **not** open a public issue. Use **Report a vulnerability** on the Security tab of this
-repository (private vulnerability reporting), with:
+repository (private vulnerability reporting):
+https://github.com/sNok3/DevSecOps-Best-practices/security/advisories/new
+
+Include:
 
 - what you found and where (URL, file, request),
 - steps to reproduce,
