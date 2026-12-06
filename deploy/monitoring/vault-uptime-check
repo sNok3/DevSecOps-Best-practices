@@ -1,0 +1,19 @@
+#!/bin/sh
+# One uptime check of the public /up (Cloudflare -> Caddy -> app -> database).
+# Appends one JSON line to the checks log and prints "UP|DOWN <json>" for the journal.
+set -u
+URL=${1:?usage: vault-uptime-check URL [LOGFILE]}
+OUT=${2:-/var/log/vault/uptime/checks.log}
+
+res=$(curl -s -m 10 -w '\n%{http_code} %{time_total}' "$URL")
+meta=$(printf '%s\n' "$res" | tail -n 1)
+body=$(printf '%s\n' "$res" | sed '$d')
+
+# Body that is not JSON (Cloudflare error page, timeout) means the app did not answer.
+line=$(jq -nc --arg ts "$(date -u +%FT%TZ)" --arg http "${meta% *}" --arg t "${meta#* }" --arg body "$body" '
+  ($body | try fromjson catch {}) as $b
+  | {ts: $ts, http: ($http | tonumber), total_s: ($t | tonumber),
+     app: ($b.app // "down"), db: ($b.db // "unknown"), db_ms: ($b.db_ms // null)}')
+
+printf '%s\n' "$line" >> "$OUT"
+if [ "${meta% *}" = 200 ]; then echo "UP $line"; else echo "DOWN $line"; exit 1; fi
