@@ -15,6 +15,7 @@ export default function Layout({ title, children }) {
                             <Link href="/files">Files</Link>
                             {user.isAdmin && <Link href="/admin/users">Users</Link>}
                             {user.isAdmin && <Link href="/admin/security-log">Security log</Link>}
+                            <Link href="/account/password">Password</Link>
                             <button type="button" className="link" onClick={() => router.post('/logout')}>
                                 Log out ({user.name})
                             </button>

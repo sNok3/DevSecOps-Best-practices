@@ -1,0 +1,43 @@
+# Public deployment: adds a TLS-terminating Caddy in front of the app.
+# Docker Compose loads this file automatically next to compose.yaml.
+services:
+  app:
+    volumes:
+      # Logs on the host (/var/log/vault, group adm) so the read-only monitoring user can read them.
+      - /var/log/vault/app:/app/storage/logs
+
+  proxy:
+    image: caddy:2-alpine
+    # Not root: low ports are allowed through the sysctl below (this container's network namespace only).
+    user: "10002:10002"
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "80"
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?set PUBLIC_DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+      - /var/log/vault/caddy:/var/log/caddy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: 172.30.0.10
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:

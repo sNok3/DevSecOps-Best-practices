@@ -37,6 +37,7 @@ class NoteController extends Controller
     public function show(Note $note)
     {
         Gate::authorize('access', $note);
+        SecurityLog::event('data.note.viewed', SecurityLog::DATA, ['note_id' => $note->id]);
 
         return Inertia::render('Notes/Show', ['note' => self::present($note)]);
     }
@@ -44,6 +45,7 @@ class NoteController extends Controller
     public function edit(Note $note)
     {
         Gate::authorize('access', $note);
+        SecurityLog::event('data.note.viewed', SecurityLog::DATA, ['note_id' => $note->id, 'view' => 'edit']);
 
         return Inertia::render('Notes/Form', ['note' => self::present($note)]);
     }
