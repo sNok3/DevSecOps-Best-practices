@@ -14,19 +14,26 @@ export default function Password() {
     // The server validates everything again (PasswordChangeRequest).
     return (
         <Layout title="Change password">
-            <h1>Change password</h1>
-            <form onSubmit={submit} className="card">
-                <Field label="Current password" error={form.errors.current_password}>
-                    <input type="password" value={form.data.current_password} maxLength={128} required autoComplete="current-password" onChange={set('current_password')} />
-                </Field>
-                <Field label="New password (at least 12 characters, a passphrase is fine)" error={form.errors.password}>
-                    <input type="password" value={form.data.password} minLength={12} maxLength={128} required autoComplete="new-password" onChange={set('password')} />
-                </Field>
-                <Field label="Repeat new password">
-                    <input type="password" value={form.data.password_confirmation} maxLength={128} required autoComplete="new-password" onChange={set('password_confirmation')} />
-                </Field>
-                <button type="submit" disabled={form.processing}>Change password</button>
-            </form>
+            <div className="max-w-xl space-y-6">
+                <div>
+                    <h1>Change password</h1>
+                    <p className="muted mt-1 text-sm">Use a long passphrase you do not use anywhere else.</p>
+                </div>
+                <form onSubmit={submit} className="card space-y-5">
+                    <Field label="Current password" error={form.errors.current_password}>
+                        <input type="password" value={form.data.current_password} maxLength={128} required autoComplete="current-password" onChange={set('current_password')} />
+                    </Field>
+                    <Field label="New password (at least 12 characters, a passphrase is fine)" error={form.errors.password}>
+                        <input type="password" value={form.data.password} minLength={12} maxLength={128} required autoComplete="new-password" onChange={set('password')} />
+                    </Field>
+                    <Field label="Repeat new password">
+                        <input type="password" value={form.data.password_confirmation} maxLength={128} required autoComplete="new-password" onChange={set('password_confirmation')} />
+                    </Field>
+                    <div className="flex justify-end">
+                        <button type="submit" className="btn" disabled={form.processing}>Change password</button>
+                    </div>
+                </form>
+            </div>
         </Layout>
     );
 }
