@@ -9,7 +9,8 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\NoteController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/notes');
+// Guests get the landing page; signed-in users are sent on to /notes (redirectUsersTo in bootstrap/app.php).
+Route::inertia('/', 'Landing')->middleware('guest');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
