@@ -23,6 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
+        // Behind a reverse proxy (deploy/Caddyfile): trust X-Forwarded-* only from the addresses listed in
+        // TRUSTED_PROXIES (comma-separated). Unset = trust nobody, the secure default.
+        if ($proxies = array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', ''))))) {
+            $middleware->trustProxies(at: $proxies);
+        }
         $middleware->append(SecurityHeaders::class);
         $middleware->appendToGroup('web', [EnsureActive::class, HandleInertiaRequests::class]);
         $middleware->alias(['admin' => EnsureAdmin::class]);
