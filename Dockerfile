@@ -2,7 +2,7 @@
 # Images pinned by digest (Dependabot "docker" keeps them current), like the SHA-pinned actions.
 
 # 1. Front-end assets. Install scripts stay off (.npmrc); only public/build leaves this stage.
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS assets
+FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS assets
 WORKDIR /src
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --ignore-scripts
