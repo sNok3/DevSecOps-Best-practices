@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import Layout from '../../components/Layout';
 
 const levelBadge = {
@@ -6,18 +7,26 @@ const levelBadge = {
     critical: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
 };
 
-export default function SecurityLog({ events }) {
+export default function SecurityLog({ events, date, dates }) {
     return (
         <Layout title="Security log">
-            <div>
-                <h1>Security log</h1>
-                <p className="muted mt-1 text-sm">Today, newest first.</p>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1>Security log</h1>
+                    <p className="muted mt-1 text-sm">{date}, newest first (last 200 events).</p>
+                </div>
+                <label className="text-sm">
+                    <span className="mr-2">Day</span>
+                    <select className="input w-auto" value={date} onChange={(e) => router.get('/admin/security-log', { date: e.target.value })}>
+                        {dates.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                </label>
             </div>
             <div className="table-wrap">
                 <table className="table text-xs">
                     <thead><tr><th scope="col">Time</th><th scope="col">Level</th><th scope="col">Event</th><th scope="col">Outcome</th><th scope="col">User</th><th scope="col">IP</th><th scope="col">Request</th><th scope="col">Details</th></tr></thead>
                     <tbody>
-                        {events.length === 0 && <tr><td colSpan={8} className="muted py-10 text-center">No events today.</td></tr>}
+                        {events.length === 0 && <tr><td colSpan={8} className="muted py-10 text-center">No events on this day.</td></tr>}
                         {events.map((e, i) => {
                             const level = (e.level_name ?? '').toLowerCase();
                             return (
