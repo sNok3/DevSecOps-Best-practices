@@ -31,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
         $this->logAuthorizationDenials();
 
         RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(10)->by((string) $request->user()?->id));
+        // Hacking Week F-05: 5 per minute alone still allowed 19 accounts in half an hour from one address.
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perMinute(5)->by('register-minute:'.$request->ip()),
+            Limit::perHour(10)->by('register-hour:'.$request->ip()),
+        ]);
     }
 
     private function logAuthenticationEvents(): void

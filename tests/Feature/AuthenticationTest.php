@@ -201,4 +201,17 @@ class AuthenticationTest extends TestCase
         $this->get('/notes')->assertRedirect('/login');
         $this->get('/admin/users')->assertRedirect('/login');
     }
+
+    /** Hacking Week F-05: one address created 19 accounts in half an hour under the per-minute limit alone. */
+    public function test_registration_is_limited_per_hour_per_address(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            $this->register(['email' => "user{$i}@example.com"])->assertRedirect('/notes');
+            $this->app['auth']->guard()->logout();
+            $this->travel(1)->minutes();
+        }
+
+        $this->register(['email' => 'user11@example.com'])->assertStatus(429);
+        $this->assertDatabaseCount('users', 10);
+    }
 }

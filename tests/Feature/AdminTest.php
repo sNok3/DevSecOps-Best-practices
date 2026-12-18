@@ -64,4 +64,28 @@ class AdminTest extends TestCase
             ->component('Admin/SecurityLog')
             ->where('events.0.message', 'admin.security_log.viewed'));
     }
+
+    public function test_admin_can_open_an_older_day_of_the_security_log(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $old = storage_path('logs/security-2000-01-02.log');
+        file_put_contents($old, json_encode(['message' => 'auth.login.failed', 'context' => [], 'level_name' => 'WARNING', 'datetime' => '2000-01-02T10:00:00+00:00'])."\n");
+
+        try {
+            $this->actingAs($admin)->get('/admin/security-log?date=2000-01-02')->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('date', '2000-01-02')
+                ->where('events.0.message', 'auth.login.failed')
+                ->where('dates', fn ($dates) => collect($dates)->contains('2000-01-02')));
+        } finally {
+            @unlink($old);
+        }
+    }
+
+    public function test_security_log_date_cannot_be_used_for_path_traversal(): void
+    {
+        $admin = User::factory()->admin()->create();
+        foreach (['../../.env', '2026-12-08/../x', '2026-12-8'] as $date) {
+            $this->actingAs($admin)->get('/admin/security-log?date='.urlencode($date))->assertSessionHasErrors('date');
+        }
+    }
 }
