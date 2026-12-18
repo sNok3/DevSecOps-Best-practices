@@ -7,6 +7,7 @@ blocked **and** to leave a trace in the security log. The tests run offline with
 | Misuse case | Test case (input → expected result) | Test |
 |---|---|---|
 | MC-01 brute force | 6 logins with wrong passwords → 6th refused even with the right password; `auth.lockout` at level ALERT | `AuthenticationTest::test_account_locks_after_five_failed_attempts_and_lockout_is_logged` |
+| MC-01 mass registration (Hacking Week F-05) | 11th registration from one address within an hour → 429 | `AuthenticationTest::test_registration_is_limited_per_hour_per_address` |
 | MC-01 session fixation | Session id before login ≠ after login | `…::test_successful_login_regenerates_the_session_and_is_logged` |
 | MC-01 weak password | `Short1!` → rejected; breached passphrase (fake API) → rejected | `…::test_short_password_is_rejected`, `…::test_breached_password_is_rejected` |
 | MC-01 disabled account | Disabled user logs in → refused; existing session → logged out | `…::test_disabled_account_cannot_log_in`, `…::test_disabled_account_loses_its_existing_session` |
@@ -24,6 +25,7 @@ blocked **and** to leave a trace in the security log. The tests run offline with
 | MC-06 SQL injection | `/notes/1 OR 1=1` → 404 | `NoteTest::test_sql_injection_in_the_id_is_harmless` |
 | MC-06 DB dump | Raw `notes` row contains no plaintext, has a GCM tag | `NoteTest::test_note_is_encrypted_in_the_database` |
 | MC-07 web shell | `shell.php` → rejected; PHP code named `cat.png` → rejected (content check); real PNG → accepted | `FileTest::test_php_file_is_rejected`, `…::test_php_code_disguised_as_png_is_rejected_by_content_check`, `…::test_real_png_is_accepted` |
+| MC-07 polyglot (Hacking Week F-02) | Real PNG with `<?php …` appended → rejected; PNG with any data after `IEND` → rejected | `FileTest::test_png_with_php_appended_is_rejected`, `…::test_png_with_any_data_after_its_end_is_rejected` |
 | MC-07 path traversal | Name `../../../public/evil.txt` → stored as `evil.txt`, only `vault/<uuid>.bin` on disk | `FileTest::test_path_in_the_file_name_is_stripped_and_never_used_on_disk` |
 | MC-07 flooding | File > limit → rejected; 11th upload in a minute → 429 + `abuse.rate_limited` | `FileTest::test_too_large_file_is_rejected`, `…::test_upload_rate_limit` |
 | MC-08 IDOR files | Mallory downloads/deletes Alice's file → 404 ×2, logged | `FileTest::test_other_users_file_is_not_found_and_logged` |
