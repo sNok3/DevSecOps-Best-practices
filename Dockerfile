@@ -2,7 +2,7 @@
 # Images pinned by digest (Dependabot "docker" keeps them current), like the SHA-pinned actions.
 
 # 1. Front-end assets. Install scripts stay off (.npmrc); only public/build leaves this stage.
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS assets
+FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS assets
 WORKDIR /src
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --ignore-scripts
@@ -11,7 +11,7 @@ COPY resources ./resources
 RUN npm run build
 
 # 2. Runtime: FrankenPHP (Caddy + PHP 8.4 with pdo_sqlite, pdo_mysql, sodium, Argon2id).
-FROM dunglas/frankenphp:1.14-php8.4-alpine@sha256:f81693fa548684eb12964eeab78d86325b75c5cd91289c09ffc4dd4404a641e5
+FROM dunglas/frankenphp:1.14-php8.4-alpine@sha256:ea2f9583764127c80e7d1889cacc8ac88a7b112fd237d71cb1270ede51b285c4
 WORKDIR /app
 # bash for `docker compose exec app bash`; Alpine only ships sh.
 RUN apk add --no-cache bash && install-php-extensions pdo_mysql
