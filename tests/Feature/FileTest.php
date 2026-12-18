@@ -126,4 +126,21 @@ class FileTest extends TestCase
         $this->upload($user, UploadedFile::fake()->createWithContent('f11.txt', 'x'))->assertStatus(429);
         $this->assertCount(1, $this->eventsNamed('abuse.rate_limited'));
     }
+
+    /** Hacking Week F-02: the polyglot the red team uploaded (a real PNG with a web shell appended). */
+    public function test_png_with_php_appended_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $this->upload($user, $this->realUpload('clean_poly.png', $png.'<?php echo "PWNED"; system($_GET["c"]); ?>'))->assertSessionHasErrors('file');
+        $this->assertDatabaseCount('vault_files', 0);
+    }
+
+    public function test_png_with_any_data_after_its_end_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        $this->upload($user, $this->realUpload('trailer.png', $png.'<script>alert(1)</script>'))->assertSessionHasErrors('file');
+        $this->assertDatabaseCount('vault_files', 0);
+    }
 }
