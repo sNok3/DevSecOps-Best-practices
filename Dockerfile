@@ -11,7 +11,7 @@ COPY resources ./resources
 RUN npm run build
 
 # 2. Runtime: FrankenPHP (Caddy + PHP 8.4 with pdo_sqlite, pdo_mysql, sodium, Argon2id).
-FROM dunglas/frankenphp:1.14-php8.4-alpine@sha256:ea2f9583764127c80e7d1889cacc8ac88a7b112fd237d71cb1270ede51b285c4
+FROM dunglas/frankenphp:1.14-php8.4-alpine@sha256:c6dc5464075c8a1bb16d73c33be338990962709586514ac2232a991e585386f6
 WORKDIR /app
 # bash for `docker compose exec app bash`; Alpine only ships sh.
 RUN apk add --no-cache bash && install-php-extensions pdo_mysql
